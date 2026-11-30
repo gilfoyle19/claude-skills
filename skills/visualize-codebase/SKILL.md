@@ -1,6 +1,7 @@
 ---
 name: visualize-codebase
 description: Deep-dive a codebase and build an interactive visual map of it as one local HTML page. The page covers C4 context and container diagrams, a clickable module dependency graph, sequence diagrams of the key flows traced through real code, ER and state diagrams, a churn × size hotspot chart, a file treemap, git history and an ordered reading path, with every claim linked to the exact file:line. Use this whenever someone wants to understand, learn, onboard onto, explore or get a picture of an existing codebase or repo: "help me understand this codebase", "visualize this project", "give me a map of this repo", "I'm new to this code, where do I start", "show me the architecture", "draw diagrams of how this works", even when they don't say "visual" or "diagram". Not for designing a system that doesn't exist yet.
+disable-model-invocation: true
 argument-hint: "[repo path] [quick|deep] [--out <dir>]"
 ---
 
