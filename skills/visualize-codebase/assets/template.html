@@ -193,7 +193,7 @@ pre.src { margin: 0; padding: 12px 16px; background: var(--surface-2); border-to
 .plist { list-style: none; margin: 6px 0 0; padding: 0; }
 .plist li { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
 .plist li:hover { background: var(--surface-2); }
-.plist .n { margin-left: auto; font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.plist .n { margin-left: auto; font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
 .ph { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-3); margin: 16px 0 4px; }
 .callout { display: flex; gap: 10px; padding: 10px 12px; border-radius: 8px; background: var(--warn-soft); font-size: 13px; color: var(--text); }
 .callout svg { width: 16px; height: 16px; flex: none; color: var(--warn); margin-top: 2px; }
@@ -296,7 +296,100 @@ pre.src { margin: 0; padding: 12px 16px; background: var(--surface-2); border-to
 .toast.show { opacity: 1; transform: translateX(-50%); }
 .banner { background: var(--warn-soft); border-bottom: 1px solid var(--border); padding: 8px 16px; font-size: 13px; text-align: center; }
 
+/* ---------- code explorer */
+.stage g.node.drill { cursor: pointer; }
+.stage g.node.drill:hover rect, .stage g.node.drill:hover path, .stage g.node.drill:hover polygon { stroke-width: 3px !important; filter: brightness(1.08); }
+.drillhint { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--accent-text); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; margin: 0 0 10px; }
+.drillhint svg { width: 14px; height: 14px; flex: none; }
+.xbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.xcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; flex: 1; min-width: 240px; font-size: 13px; }
+.xcrumbs button { border: 0; background: none; color: var(--accent-text); cursor: pointer; padding: 3px 6px; border-radius: 6px; font: inherit; }
+.xcrumbs button:hover { background: var(--accent-soft); }
+.xcrumbs .sep { color: var(--text-3); }
+.xcrumbs .cur { font-weight: 600; padding: 3px 6px; }
+.xlevel { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-right: 6px; }
+.xsearch { position: relative; width: 300px; max-width: 100%; }
+.xsearch input { width: 100%; font: inherit; padding: 7px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); }
+.xresults { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 20; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); max-height: 380px; overflow-y: auto; padding: 4px; }
+.xresults button { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; width: 100%; text-align: left; border: 0; background: none; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.xresults button:hover, .xresults button.on { background: var(--surface-2); }
+.xresults .q { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xresults .f { grid-column: 2; font-size: 11.5px; color: var(--text-3); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xgrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.xmain { min-width: 0; display: grid; gap: 16px; }
+.xcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.xcard { text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; transition: border-color .15s, transform .15s; color: var(--text); }
+.xcard:hover { border-color: var(--accent); transform: translateY(-1px); }
+.xcard .t { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.xcard .p { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); margin: 3px 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xcard .s { font-size: 12.5px; color: var(--text-2); }
+.kb { display: inline-grid; place-items: center; min-width: 22px; height: 18px; padding: 0 5px; border-radius: 5px; font: 600 10px/1 var(--mono); text-transform: uppercase; flex: none; }
+.kb.class { background: color-mix(in srgb, var(--c7) 18%, transparent); color: var(--c7); }
+.kb.function { background: color-mix(in srgb, var(--c1) 16%, transparent); color: var(--accent-text); }
+.kb.method { background: color-mix(in srgb, var(--c3) 18%, transparent); color: var(--c3); }
+.kb.module { background: var(--surface-3); color: var(--text-2); }
+.kb.file { background: var(--surface-3); color: var(--text-2); }
+.outline .grp { margin-top: 14px; }
+.outline .grp:first-child { margin-top: 0; }
+.outline .gh { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
+.outline .gh:hover { background: var(--surface-2); }
+.outline .gh b { font-size: 14px; }
+.orow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.orow:hover { background: var(--surface-2); }
+.orow.in { margin-left: 22px; }
+.orow .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.orow .nm .sig { color: var(--text-3); font-family: var(--mono); font-size: 11.5px; margin-left: 2px; }
+.orow .io { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.focus { position: relative; }
+.focus svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.focus .edge { fill: none; stroke: var(--border-strong); stroke-width: 1.5px; }
+.focus .edge.guess { stroke-dasharray: 4 3; }
+.focus .elabel { fill: var(--text-3); font-size: 10.5px; }
+.fcard { position: absolute; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 6px 10px; cursor: pointer; overflow: hidden; border-left: 3px solid var(--c-other); transition: border-color .15s; }
+.fcard:hover { border-color: var(--accent); }
+.fcard.same { border-left-color: var(--accent); }
+.fcard .q { font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard .f { font-family: var(--mono); font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard.center { cursor: default; border: 2px solid var(--accent); border-left-width: 2px; background: var(--accent-soft); padding: 10px 14px; }
+.fcard.center .q { font-size: 15px; }
+.fcard.more { cursor: default; border-style: dashed; color: var(--text-3); font-size: 12px; display: grid; place-items: center; border-left-width: 1px; }
+.fcol { position: absolute; top: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.fempty { position: absolute; font-size: 12.5px; color: var(--text-3); line-height: 1.4; }
+.chips2 { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips2 span { font-family: var(--mono); font-size: 11.5px; padding: 2px 8px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); }
+.fg { display: block; width: 100%; cursor: grab; }
+.link.guess { stroke-dasharray: 4 3; }
+.notebox { border-left: 3px solid var(--c4); background: var(--warn-soft); padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 13px; }
+.sigbox { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 6px 10px; border-radius: 6px; margin: 8px 0; word-break: break-word; }
+
+/* ---------- system context */
+.ctxgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ctxgrid .panel { position: static; max-height: none; }
+.ctxgrid .panel .kv { grid-template-columns: 130px 1fr; }
+.sbadge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
+.sbadge b { font-size: 11px; }
+.sbadge.crit { background: var(--crit-soft); color: var(--crit); }
+.sbadge.warn { background: var(--warn-soft); color: var(--warn); }
+.sbadge.good { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good); }
+.kv { display: grid; grid-template-columns: 96px 1fr; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13px; }
+.kv > span { color: var(--text-3); font-size: 12px; }
+.symlist { display: flex; flex-wrap: wrap; gap: 6px; }
+.symlink { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; padding: 2px 8px 2px 4px; font: 12px var(--mono); color: var(--text); cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.symlink:hover { border-color: var(--accent); }
+.linkbtn { border: 0; background: none; color: var(--accent-text); cursor: pointer; padding: 0; font: inherit; }
+.linkbtn:hover { text-decoration: underline; }
+.tbl tr.detrow td { border-bottom: 0; }
+.deptbl { table-layout: fixed; }
+.deptbl td { overflow: hidden; text-overflow: ellipsis; }
+.tbl tr.detrow .symlist:not([hidden]) { padding: 0 0 10px; }
+.rbar { display: grid; grid-template-columns: 90px auto; gap: 8px; align-items: center; font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.rbar .bar { height: 7px; }
+.seqrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.seqchip { display: inline-flex; align-items: center; gap: 6px; font: 11.5px var(--mono); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); }
+
 @media (max-width: 1100px) {
+  .ctxgrid { grid-template-columns: 1fr; }
+  .xgrid { grid-template-columns: 1fr; }
   .gwrap { grid-template-columns: 1fr; }
   .panel { position: static; max-height: none; }
 }
@@ -367,7 +460,7 @@ function h(tag, attrs, ...kids) {
   return e;
 }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const rich = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const rich = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?![*\w])/g, "$1<i>$2</i>");
 const fmtN = n => (n ?? 0).toLocaleString("en-US");
 const base = p => String(p).split("/").pop();
 const arr = x => Array.isArray(x) ? x : (x ? [x] : []);
@@ -389,6 +482,8 @@ const ICONS = {
   zin: "M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-5-5M8 11h6M11 8v6",
   zout: "M11 11m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-5-5M8 11h6",
   arrow: "M5 12h14M13 6l6 6-6 6",
+  context: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  explorer: "M4 5h7M4 10h4M4 15h4M4 20h7M15 15m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M21 21l-3-3",
 };
 function icon(name) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -417,6 +512,8 @@ function tip(ev, html) {
   tipEl.style.left = x + "px"; tipEl.style.top = y + "px";
 }
 const untip = () => { tipEl.style.opacity = 0; };
+// next frame, with a timer fallback for when frames don't run (background tabs, headless renders)
+const soon = fn => { let done = false; const run = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(run); setTimeout(run, 80); };
 
 /* ---------------------------------------------------------- editor links */
 let editor = store.get("vc-editor", "vscode");
@@ -510,7 +607,7 @@ function diagramCard(src, opts = {}) {
   if (!src) return null;
   const stage = h("div", { class: "stage" });
   const srcPre = h("pre", { class: "src", hidden: true }, src);
-  const e = { src, stage, srcPre, rendered: false };
+  const e = { src, stage, srcPre, rendered: false, onRender: opts.onRender };
   const card = h("div", { class: "dcard" },
     h("div", { class: "dhead" }, h("span", { class: "dcap" }, opts.caption || ""),
       h("div", { class: "dtools" },
@@ -537,6 +634,7 @@ async function renderDiagram(e) {
     const { svg } = await mermaid.render(id, prepSource(e.src));
     e.stage.innerHTML = svg;
     fitDiagram(e, e.stage.querySelector("svg"));
+    if (e.onRender) e.onRender(e.stage.querySelector("svg"));
   } catch (err) {
     e.stage.replaceChildren(h("div", { class: "derr" }, h("strong", {}, "This diagram has a syntax error, so it's shown as source below."),
       h("div", {}, String(err?.message || err).split("\n").slice(0, 3).join(" "))));
@@ -585,7 +683,7 @@ function tabs(list) {
     bar.querySelectorAll("button").forEach((b, j) => b.classList.toggle("on", i === j));
     panes.forEach((p, j) => { p.hidden = i !== j; });
     if (!built[i]) { panes[i].append(...[list[i][1]()].flat().filter(Boolean)); built[i] = true; }
-    requestAnimationFrame(renderPending);
+    soon(renderPending);
   }
   list.forEach(([label], i) => bar.append(h("button", { role: "tab", onclick: () => sel(i) }, label)));
   const wrap = h("div", { class: "tabs" }, list.length > 1 ? bar : null, panes);
@@ -609,8 +707,10 @@ const A = M.architecture || {}, FLOWS = arr(M.flows), DATAM = M.data || {}, STAT
 const G = S.git || {};
 const SECTIONS = [
   { id: "overview", label: "Overview", build: buildOverview, on: true },
-  { id: "architecture", label: "Architecture", build: buildArch, on: !!(A.context?.mermaid || A.containers?.mermaid || arr(A.layers).length) },
+  { id: "context", label: "System context", build: buildContext, on: !!(A.context?.mermaid || (M.context && arr(M.context.integrations).length) || (S.context && (S.context.config.length || S.context.deps.length))) },
+  { id: "architecture", label: "Architecture", build: buildArch, on: !!(A.containers?.mermaid || arr(A.layers).length) },
   { id: "modules", label: "Modules", build: buildModules, on: HAS_D3 && S.imports.modules.length > 1, count: S.imports.modules.length },
+  { id: "explorer", label: "Code explorer", build: buildExplorer, on: HAS_D3 && !!(S.symbols && S.symbols.nodes.length), count: S.symbols ? S.symbols.nodes.length : null },
   { id: "flows", label: "Flows", build: buildFlows, on: FLOWS.length > 0, count: FLOWS.length },
   { id: "data", label: "Data & states", build: buildData, on: !!(DATAM.er || arr(DATAM.entities).length || STATES.length) },
   { id: "hotspots", label: "Hotspots", build: buildHotspots, on: S.hotspots.length > 0 },
@@ -664,7 +764,8 @@ function buildOverview(el) {
   }
 
   const teasers = {
-    architecture: ["C4 model", "System context & containers", "What it is and what it talks to"],
+    context: ["C4 level 1", "System context", `${arr(M.context?.integrations).length || "Its"} external systems, failure modes, trust, config`],
+    architecture: ["C4 level 2", "Containers & layers", "The runnable pieces and how they talk"],
     modules: ["Dependency graph", `${S.imports.modules.length} modules`, "How the parts depend on each other"],
     flows: ["Sequence diagrams", `${FLOWS.length} key flow${FLOWS.length === 1 ? "" : "s"} traced`, FLOWS[0]?.name || ""],
     data: ["ER & state diagrams", "Data model", arr(DATAM.entities).slice(0, 3).map(e => e.name).join(", ")],
@@ -672,6 +773,7 @@ function buildOverview(el) {
     files: ["Treemap", "File map", "Where the code lives, sized by lines"],
     history: ["Git history", `${fmtN(G.total_commits)} commits`, `${G.contributor_count} contributors`],
     reading: ["Start here", "Reading path", `${arr(M.reading_path).length} files, in order`],
+    explorer: ["C4 levels 3–4", "Code explorer", `${fmtN(S.symbols ? S.symbols.nodes.length : 0)} functions & classes, with callers and callees`],
     notes: ["Glossary", "Terms, risks & open questions", ""],
   };
   const nx = SECTIONS.filter(s => s.id !== "overview" && teasers[s.id]);
@@ -683,11 +785,12 @@ function buildOverview(el) {
 
 /* ----- architecture */
 function buildArch(el) {
-  el.append(head("C4 model", "Architecture",
-    "Zoom levels of the system: who uses it and what it depends on (context), then the runnable pieces inside it and how they talk (containers)."));
+  el.append(head("C4 level 2", "Architecture",
+    "The runnable pieces inside the system and how they talk to each other (containers), and how the code is layered."));
   el.append(tabs([
-    A.context?.mermaid && ["System context", () => [diagramCard(A.context.mermaid, { caption: "Level 1 · System context" }), notesP(A.context.notes)]],
-    A.containers?.mermaid && ["Containers", () => [diagramCard(A.containers.mermaid, { caption: "Level 2 · Containers" }), notesP(A.containers.notes)]],
+    A.containers?.mermaid && ["Containers", () => [
+      Object.keys((A.containers && A.containers.drill) || {}).length && S.symbols ? h("div", { class: "drillhint" }, icon("explorer"), "Click a container to drill into its files and functions") : null,
+      diagramCard(A.containers.mermaid, { caption: "Level 2 · Containers", onRender: svg => attachDrill(svg) }), notesP(A.containers.notes)]],
     arr(A.layers).length && ["Layers", () => card(null, h("div", { class: "layers" }, arr(A.layers).map(l =>
       h("div", { class: "layer" }, h("h3", {}, l.name), h("div", {}, h("p", { html: rich(l.what) }), refs(l.paths))))))],
   ]));
@@ -836,12 +939,13 @@ function buildModules(el) {
       h("h3", {}, m.label), h("div", { class: "mono muted", style: "font-size:12px" }, m.id),
       m.what ? h("p", { html: rich(m.what), style: "margin:10px 0 0" }) : null,
       h("div", { class: "stats" }, h("div", {}, h("b", {}, fmtN(m.loc)), "lines"), h("div", {}, h("b", {}, m.files), "files"), G.available ? h("div", {}, h("b", {}, fmtN(m.commits)), "file-commits") : null),
+      S.symbols ? h("button", { class: "more", style: "margin-top:12px", onclick: () => openExplorer({ scope: { label: m.label, modules: [m.id] } }) }, "Explore its files & functions →") : null,
       h("div", { class: "ph" }, "Key files"), refs(arr(m.key_files).length ? m.key_files : m.top_files.slice(0, 6)),
       h("div", { class: "ph" }, `Depends on (${uses.length})`), uses.length ? h("ul", { class: "plist" }, uses.map(e => modItem(e.to, e.weight + "×"))) : h("div", { class: "muted" }, "Nothing internal"),
       h("div", { class: "ph" }, `Used by (${usedBy.length})`), usedBy.length ? h("ul", { class: "plist" }, usedBy.map(e => modItem(e.from, e.weight + "×"))) : h("div", { class: "muted" }, "Nothing internal (an entry point or leaf)"));
   }
   testToggle.querySelector("input").addEventListener("change", ev => { hideTests = ev.target.checked; store.set("vc-hidetests", hideTests); if (selected && hideTests && isTest(selected.id)) selected = null; draw(); renderPanel(); });
-  requestAnimationFrame(() => { draw(); renderPanel(); });
+  soon(() => { draw(); renderPanel(); });
 }
 function shortLabel(id) {
   if (id === "(root)") return "(root)";
@@ -867,9 +971,10 @@ function buildFlows(el) {
       diagramCard(f.mermaid, { caption: "Sequence" }),
       arr(f.steps).length ? card("Step by step, in the code", h("ol", { class: "steps" }, arr(f.steps).map(s => h("li", {}, h("div", {}, h("div", { html: rich(s.what) }), refs(s.at)))))) : null);
     if (detail.lastChild?.classList?.contains("card")) detail.lastChild.style.marginTop = "16px";
-    requestAnimationFrame(renderPending);
+    soon(renderPending);
     store.set("vc-flow", i);
   }
+  flowsNav = sel;
   sel(Math.min(store.get("vc-flow", 0), FLOWS.length - 1));
 }
 
@@ -898,7 +1003,7 @@ function buildHotspots(el) {
   if (G.available && HAS_D3) {
     const box = h("div", { class: "chart" });
     el.append(card(h("span", {}, "Change frequency vs. size ", h("span", { class: "sub" }, "— top-right is the danger zone")), box));
-    requestAnimationFrame(() => {
+    soon(() => {
       const W = Math.max(320, box.clientWidth), H = 380, m = { t: 12, r: 24, b: 46, l: 76 };
       const x = d3.scaleLinear().domain([0, d3.max(hs, d => d.commits) * 1.04]).range([m.l, W - m.r]).nice();
       const y = d3.scaleLinear().domain([0, d3.max(hs, d => d.loc) * 1.06]).range([H - m.b, m.t]).nice();
@@ -1025,7 +1130,7 @@ function buildFiles(el) {
       .text(d => clip(d.data.name, (d.x1 - d.x0 - 8) / 6.4));
   }
   const clip = (s, n) => (n = Math.floor(n)) < 3 ? "" : s.length > n ? s.slice(0, n - 1) + "…" : s;
-  requestAnimationFrame(draw);
+  soon(draw);
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { if (visible(box)) draw(); }, 200); });
 }
 
@@ -1037,7 +1142,7 @@ function buildHistory(el) {
     const box = h("div", { class: "chart" });
     const busiest = months.reduce((a, b) => b.commits > a.commits ? b : a, months[0]);
     el.append(card(h("span", {}, "Commits per month ", h("span", { class: "sub" }, `— busiest: ${busiest.month} (${busiest.commits})`)), box));
-    requestAnimationFrame(() => {
+    soon(() => {
       const W = Math.max(320, box.clientWidth), H = 240, m = { t: 10, r: 8, b: 30, l: 40 };
       const x = d3.scaleBand().domain(months.map(d => d.month)).range([m.l, W - m.r]).paddingInner(months.length > 40 ? 0.12 : 0.22);
       const y = d3.scaleLinear().domain([0, d3.max(months, d => d.commits) || 1]).nice().range([H - m.b, m.t]);
@@ -1103,6 +1208,599 @@ function buildNotes(el) {
     qs.length ? card("Open questions", h("ol", { class: "qlist" }, qs.map(q => h("li", { html: rich(q) })))) : null));
 }
 
+/* ----- code explorer: containers → files → functions */
+const SYM = S.symbols || null;
+const SYMS = SYM ? SYM.nodes : [];
+const SYM_BY_ID = new Map(SYMS.map(s => [s.id, s]));
+const SYM_BY_FILE = new Map();
+SYMS.forEach(s => { if (!SYM_BY_FILE.has(s.file)) SYM_BY_FILE.set(s.file, []); SYM_BY_FILE.get(s.file).push(s); });
+const CALLS_OUT = new Map(), CALLS_IN = new Map();
+const pushTo = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+if (SYM) for (const [a, b, n, g] of SYM.calls) { pushTo(CALLS_OUT, a, { id: b, n, g }); pushTo(CALLS_IN, b, { id: a, n, g }); }
+const CODE_FILES = S.code_files || [];
+const FILE_INFO = new Map(CODE_FILES.map(f => [f.path, f]));
+const FILE_EDGES = (S.imports.file_edges || []);
+const FILE_OUT = new Map(), FILE_IN = new Map();
+FILE_EDGES.forEach(([a, b]) => { pushTo(FILE_OUT, a, b); pushTo(FILE_IN, b, a); });
+const DRILL = (A.containers && A.containers.drill) || {};
+const SYM_NOTES = new Map(arr(M.symbol_notes).map(n => [n.id, n.note]));
+const MOD_LABEL = new Map(arr(M.modules).map(m => [m.id, m.label]));
+const modLabel = id => MOD_LABEL.get(id) || shortLabel(id);
+let explorerNav = null, pendingExplore = null;
+
+function openExplorer(state) {
+  pendingExplore = state;
+  if (location.hash === "#explorer" && explorerNav) { explorerNav(state); pendingExplore = null; }
+  else location.hash = "#explorer";
+}
+function attachDrill(svg) {
+  svg.querySelectorAll("g.node").forEach(g => {
+    const m = /^flowchart-(.+)-\d+$/.exec(g.id || "");
+    const d = m && DRILL[m[1]];
+    if (!d) return;
+    g.classList.add("drill");
+    g.addEventListener("click", ev => { ev.stopPropagation(); untip(); openExplorer({ scope: { label: d.label || m[1], paths: d.paths, modules: d.modules } }); });
+    g.addEventListener("mousemove", ev => tip(ev, `<b>${esc(d.label || m[1])}</b><br>Click to explore its files and functions`));
+    g.addEventListener("mouseleave", untip);
+  });
+}
+function scopeFiles(scope) {
+  if (!scope) return CODE_FILES;
+  const pre = arr(scope.paths).map(p => p.replace(/\/$/, "")), mods = new Set(arr(scope.modules));
+  return CODE_FILES.filter(f => mods.has(f.module) || pre.some(p => f.path === p || f.path.startsWith(p + "/")));
+}
+const symCount = files => files.reduce((a, f) => a + (SYM_BY_FILE.get(f.path) || []).filter(s => s.kind !== "module").length, 0);
+const plural = (n, w) => `${fmtN(n)} ${w}${n === 1 ? "" : "s"}`;
+const kb = kind => h("span", { class: "kb " + kind }, { class: "cls", function: "fn", method: "m", module: "mod", file: "file" }[kind] || kind);
+
+function forceGraph(host, nodes, links, o = {}) {
+  const H = o.height || 520, W = Math.max(320, host.clientWidth || 800);
+  const svg = d3.select(host).append("svg").attr("class", "fg").attr("viewBox", `0 0 ${W} ${H}`).style("height", H + "px");
+  const maxS = d3.max(nodes, n => n.size) || 1, maxW = d3.max(links, l => l.weight) || 1;
+  nodes.forEach(n => { n.r = (o.minR || 7) + (o.spanR || 20) * Math.sqrt((n.size || 0) / maxS); });
+  const mk = "fga" + (++mid);
+  svg.append("defs").html(`<marker id="${mk}" viewBox="0 -5 10 10" refX="9" refY="0" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,-4L9,0L0,4" style="fill:var(--text-3)"/></marker>`);
+  const g = svg.append("g");
+  const sim = d3.forceSimulation(nodes)
+    .force("link", d3.forceLink(links).id(d => d.id).distance(l => 46 + l.source.r + l.target.r).strength(0.4))
+    .force("charge", d3.forceManyBody().strength(o.charge || -340))
+    .force("collide", d3.forceCollide(d => d.r + 24))
+    .force("x", d3.forceX(W / 2).strength(0.08)).force("y", d3.forceY(H / 2).strength(0.12)).stop();
+  for (let i = 0; i < 320; i++) sim.tick();
+  const ls = g.append("g").selectAll("path").data(links).join("path").attr("class", d => "link" + (d.guess ? " guess" : ""))
+    .attr("stroke-width", d => 1 + 2.5 * Math.sqrt(d.weight / maxW)).attr("marker-end", `url(#${mk})`);
+  const ns = g.append("g").selectAll("g").data(nodes).join("g").attr("class", "node");
+  ns.append("circle").attr("r", d => d.r).style("fill", d => d.color || "var(--c1)");
+  ns.append("text").attr("text-anchor", "middle").attr("dy", d => d.r + 14).text(d => d.label);
+  const upd = () => {
+    ls.attr("d", d => {
+      const dx = d.target.x - d.source.x, dy = d.target.y - d.source.y, len = Math.hypot(dx, dy) || 1;
+      const sx = d.source.x + dx / len * d.source.r, sy = d.source.y + dy / len * d.source.r;
+      const tx = d.target.x - dx / len * (d.target.r + 3), ty = d.target.y - dy / len * (d.target.r + 3);
+      return `M${sx},${sy}Q${(sx + tx) / 2 - dy * 0.06},${(sy + ty) / 2 + dx * 0.06} ${tx},${ty}`;
+    });
+    ns.attr("transform", d => `translate(${d.x},${d.y})`);
+  };
+  const hl = d => {
+    if (!d) { ns.classed("dim", false); ls.classed("dim", false).classed("hi", false); return; }
+    const nb = new Set([d.id]);
+    links.forEach(l => { if (l.source.id === d.id) nb.add(l.target.id); if (l.target.id === d.id) nb.add(l.source.id); });
+    ns.classed("dim", n => !nb.has(n.id));
+    ls.classed("dim", l => l.source.id !== d.id && l.target.id !== d.id).classed("hi", l => l.source.id === d.id || l.target.id === d.id);
+  };
+  ns.on("mouseenter", (ev, d) => hl(d)).on("mouseleave", () => { hl(null); untip(); })
+    .on("mousemove", (ev, d) => o.tip && tip(ev, o.tip(d)))
+    .on("click", (ev, d) => { ev.stopPropagation(); untip(); o.onClick && o.onClick(d); })
+    .call(d3.drag().on("start", (ev, d) => { if (!ev.active) sim.alphaTarget(0.2).restart(); d.fx = d.x; d.fy = d.y; })
+      .on("drag", (ev, d) => { d.fx = ev.x; d.fy = ev.y; }).on("end", (ev, d) => { if (!ev.active) sim.alphaTarget(0); d.fx = d.fy = null; }));
+  sim.on("tick", upd);
+  upd();
+  const zoom = d3.zoom().scaleExtent([0.15, 4]).filter(ev => ev.type === "wheel" ? (ev.ctrlKey || ev.metaKey) : (!ev.button && ev.type !== "dblclick"))
+    .on("zoom", ev => g.attr("transform", ev.transform));
+  svg.call(zoom);
+  if (nodes.length) {
+    const x0 = d3.min(nodes, n => n.x - n.r - 50), x1 = d3.max(nodes, n => n.x + n.r + 50);
+    const y0 = d3.min(nodes, n => n.y - n.r - 20), y1 = d3.max(nodes, n => n.y + n.r + 30);
+    const k = Math.min(1.3, 0.95 * Math.min(W / (x1 - x0), H / (y1 - y0)));
+    svg.call(zoom.transform, d3.zoomIdentity.translate(W / 2 - k * (x0 + x1) / 2, H / 2 - k * (y0 + y1) / 2).scale(k));
+  }
+  return { sim };
+}
+
+function buildExplorer(el) {
+  el.append(head("C4 levels 3–4", "Code explorer",
+    "Drill down from a container to its files, then to a single function: what it calls and what calls it. Click anything to go a level deeper; the trail at the top takes you back up."));
+  const crumbs = h("div", { class: "xcrumbs" });
+  const input = h("input", { type: "search", placeholder: `Find a function, class or file… (${fmtN(SYMS.length)} symbols)` });
+  const results = h("div", { class: "xresults", hidden: true });
+  const back = h("button", { class: "ibtn", title: "Back", onclick: () => { if (hist.length > 1) { hist.pop(); go(hist[hist.length - 1], false); } } }, "←");
+  el.append(h("div", { class: "xbar" }, back, crumbs, h("div", { class: "xsearch" }, input, results)));
+  const main = h("div", { class: "xmain" }), side = h("div", { class: "card panel" });
+  const sideAdd = (...k) => side.append(...k.flat().filter(x => x != null && x !== false));
+  el.append(h("div", { class: "xgrid" }, main, side));
+  const hist = [];
+  let sims = [];
+
+  function go(state, push = true) {
+    sims.forEach(s => s.sim.stop()); sims = [];
+    state = state || {};
+    if (state.symbol && !state.file) state.file = SYM_BY_ID.get(state.symbol)?.file;
+    if (state.file && !state.scope) { const fi = FILE_INFO.get(state.file); state.scope = fi ? { label: modLabel(fi.module), modules: [fi.module] } : null; }
+    if (push) hist.push(state);
+    back.disabled = hist.length < 2;
+    renderCrumbs(state);
+    main.replaceChildren(); side.replaceChildren();
+    window.scrollTo({ top: Math.min(window.scrollY, el.offsetTop), behavior: "smooth" });
+    if (state.symbol && SYM_BY_ID.has(state.symbol)) viewSymbol(state);
+    else if (state.file) viewFile(state);
+    else if (state.scope) viewScope(state);
+    else viewRoot();
+  }
+  explorerNav = st => go(st);
+
+  function renderCrumbs(st) {
+    const parts = [h("button", { onclick: () => go({}) }, "All containers")];
+    const add = (label, state, cur) => { parts.push(h("span", { class: "sep" }, "›")); parts.push(cur ? h("span", { class: "cur" }, label) : h("button", { onclick: () => go(state) }, label)); };
+    if (st.scope) add(st.scope.label, { scope: st.scope }, !st.file);
+    if (st.file) add(base(st.file), { scope: st.scope, file: st.file }, !st.symbol);
+    if (st.symbol) add(SYM_BY_ID.get(st.symbol)?.qual || st.symbol, st, true);
+    const lvl = st.symbol ? "Level 4 · code" : st.file ? "Level 4 · file" : st.scope ? "Level 3 · components" : "Level 2 · containers";
+    crumbs.replaceChildren(h("span", { class: "xlevel" }, lvl), ...parts);
+  }
+
+  /* --- level 2: pick a container (or module) */
+  function viewRoot() {
+    const keys = Object.keys(DRILL);
+    const scopeCard = (label, paths, scope, kind) => {
+      const files = scopeFiles(scope), loc = files.reduce((a, f) => a + f.loc, 0);
+      return h("button", { class: "xcard", onclick: () => go({ scope }) },
+        h("div", { class: "t" }, kind ? kb(kind) : null, label), h("div", { class: "p", title: paths }, paths || " "),
+        h("div", { class: "s" }, `${plural(files.length, "file")} · ${fmtN(loc)} lines · ${fmtN(symCount(files))} functions & classes`));
+    };
+    if (keys.length) main.append(card("Containers", h("div", { class: "xcards" }, keys.map(k => {
+      const d = DRILL[k], scope = { label: d.label || k, paths: d.paths, modules: d.modules };
+      return scopeCard(d.label || k, [...arr(d.paths), ...arr(d.modules)].join(", "), scope);
+    }))));
+    main.append(card(keys.length ? "Or browse by module" : "Modules", h("div", { class: "xcards" },
+      S.imports.modules.map(m => scopeCard(modLabel(m.id), m.id, { label: modLabel(m.id), modules: [m.id] })))));
+    const top = [...CALLS_IN.entries()].map(([id, l]) => [id, l.length]).sort((a, b) => b[1] - a[1]).slice(0, 12);
+    sideAdd(h("div", { class: "ph", style: "margin-top:0" }, "How this works"),
+      h("p", { class: "muted", style: "margin:4px 0 10px" }, keys.length
+        ? "Pick a container (or click one in Architecture → Containers) to see its files and how they import each other. Then open a file to see its functions."
+        : "Pick a module to see its files and how they import each other. Then open a file to see its functions."),
+      h("div", { class: "stats" }, h("div", {}, h("b", {}, fmtN(SYM.stats.functions + SYM.stats.methods)), "functions"), h("div", {}, h("b", {}, fmtN(SYM.stats.classes)), "classes"), h("div", {}, h("b", {}, fmtN(SYM.stats.calls)), "call links")),
+      top.length ? h("div", { class: "ph" }, "Most called") : null,
+      h("ul", { class: "plist" }, top.map(([id, n]) => { const s = SYM_BY_ID.get(id); return s ? h("li", { onclick: () => go({ symbol: id }) }, kb(s.kind), h("span", { class: "mono", style: "font-size:12px;overflow:hidden;text-overflow:ellipsis" }, s.qual), h("span", { class: "n" }, n + " callers")) : null; })));
+  }
+
+  /* --- level 3: files in a container, by import */
+  function viewScope(st) {
+    const files = scopeFiles(st.scope);
+    if (!files.length) { main.append(card(null, h("div", { class: "empty" }, "No source files match this container's paths."))); return; }
+    const mods = [...new Set(files.map(f => f.module))];
+    const color = palette(mods);
+    const grouped = files.length > 90 && mods.length > 1;
+    let nodes, links;
+    if (grouped) {
+      nodes = mods.map(m => { const fs = files.filter(f => f.module === m); return { id: m, label: modLabel(m), size: fs.reduce((a, f) => a + f.loc, 0), color: color(m), files: fs.length, group: true }; });
+      const w = new Map(), modOf = new Map(files.map(f => [f.path, f.module]));
+      FILE_EDGES.forEach(([a, b]) => { const ma = modOf.get(a), mb = modOf.get(b); if (ma && mb && ma !== mb) w.set(ma + "|" + mb, (w.get(ma + "|" + mb) || 0) + 1); });
+      links = [...w].map(([k, n]) => { const [s, t] = k.split("|"); return { source: s, target: t, weight: n }; });
+    } else {
+      const inScope = new Set(files.map(f => f.path));
+      nodes = files.map(f => ({ id: f.path, label: base(f.path), size: f.loc, color: color(f.module), f }));
+      links = FILE_EDGES.filter(([a, b]) => inScope.has(a) && inScope.has(b)).map(([a, b]) => ({ source: a, target: b, weight: 1 }));
+    }
+    const host = h("div", { class: "card gcanvas" });
+    const legend = mods.length > 1 ? h("div", { class: "gbar" }, h("div", { class: "legend", style: "margin:0" }, mods.slice(0, 7).map(m => h("span", {}, h("i", { class: "sw", style: `background:${color(m)}` }), modLabel(m))))) : null;
+    if (legend) host.append(legend);
+    main.append(host);
+    soon(() => sims.push(forceGraph(host, nodes, links, {
+      height: 540,
+      tip: d => d.group ? `<b>${esc(d.label)}</b><br>${d.files} files · ${fmtN(d.size)} lines<br><span style="opacity:.7">click to open</span>`
+        : `<div class="tp">${esc(d.id)}</div>${fmtN(d.size)} lines · ${(SYM_BY_FILE.get(d.id) || []).length} symbols<br><span style="opacity:.7">click to see its functions</span>`,
+      onClick: d => d.group ? go({ scope: { label: d.label, modules: [d.id] } }) : go({ scope: st.scope, file: d.id }),
+    })));
+    main.append(h("p", { class: "muted", style: "margin:-6px 0 0;font-size:12.5px" }, grouped
+      ? `${files.length} files grouped by module. Arrows are imports between modules. Click one to see its files.`
+      : "Each circle is a file, sized by lines. An arrow means one file imports the other. Click a file to see its functions."));
+    // side panel: files list
+    const loc = files.reduce((a, f) => a + f.loc, 0);
+    const ext = new Set(); files.forEach(f => (FILE_OUT.get(f.path) || []).forEach(t => { if (!files.some(x => x.path === t)) ext.add(t); }));
+    sideAdd(h("h3", {}, st.scope.label), h("div", { class: "mono muted", style: "font-size:12px" }, [...arr(st.scope.paths), ...arr(st.scope.modules)].join(", ")),
+      h("div", { class: "stats" }, h("div", {}, h("b", {}, files.length), "files"), h("div", {}, h("b", {}, fmtN(loc)), "lines"), h("div", {}, h("b", {}, fmtN(symCount(files))), "symbols")),
+      ext.size ? h("div", { class: "muted", style: "font-size:12.5px" }, `Uses ${ext.size} file${ext.size > 1 ? "s" : ""} outside this container.`) : null,
+      h("div", { class: "ph" }, "Files, largest first"),
+      h("ul", { class: "plist" }, [...files].sort((a, b) => b.loc - a.loc).slice(0, 60).map(f => h("li", { onclick: () => go({ scope: st.scope, file: f.path }) },
+        h("i", { class: "sw", style: `background:${color(f.module)}` }), h("span", { style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, base(f.path)), h("span", { class: "n" }, fmtN(f.loc))))));
+  }
+
+  /* --- level 4a: a file's classes and functions */
+  function viewFile(st) {
+    const syms = (SYM_BY_FILE.get(st.file) || []).slice().sort((a, b) => a.line - b.line);
+    const io = s => { const i = (CALLS_IN.get(s.id) || []).length, o = (CALLS_OUT.get(s.id) || []).length; return h("span", { class: "io", title: `${i} callers · ${o} callees` }, `${i} in · ${o} out`); };
+    const row = (s, indent) => h("div", { class: "orow" + (indent ? " in" : ""), onclick: () => go({ scope: st.scope, file: st.file, symbol: s.id }) },
+      kb(s.kind), h("span", { class: "nm" }, s.kind === "module" ? "Top-level code" : s.name, s.sig ? h("span", { class: "sig" }, s.sig) : null), io(s), ref(`${s.file}:${s.line}`, { short: true }));
+    const classes = syms.filter(s => s.kind === "class"), fns = syms.filter(s => s.kind === "function"), modl = syms.filter(s => s.kind === "module");
+    const orphanMethods = syms.filter(s => s.kind === "method" && !classes.some(c => c.qual === s.parent));
+    const outline = h("div", { class: "outline" });
+    classes.forEach(c => {
+      const ms = syms.filter(s => s.kind === "method" && s.parent === c.qual);
+      outline.append(h("div", { class: "grp" }, h("div", { class: "gh", onclick: () => go({ scope: st.scope, file: st.file, symbol: c.id }) }, kb("class"), h("b", {}, c.name), h("span", { class: "muted mono", style: "font-size:11.5px" }, c.sig || ""), h("span", { style: "flex:1" }), ref(`${c.file}:${c.line}`, { short: true })),
+        c.doc ? h("div", { class: "muted", style: "font-size:12.5px;margin:0 10px 4px 40px" }, c.doc) : null, ms.map(m => row(m, true))));
+    });
+    if (fns.length || orphanMethods.length) outline.append(h("div", { class: "grp" }, h("div", { class: "ph", style: "margin:4px 10px" }, "Functions"), [...fns, ...orphanMethods].map(f => row(f))));
+    if (modl.length) outline.append(h("div", { class: "grp" }, modl.map(m => row(m))));
+    main.append(card(h("span", {}, base(st.file), " ", h("span", { class: "sub" }, `— ${syms.filter(s => s.kind !== "module").length} symbols`)),
+      syms.length ? outline : h("div", { class: "empty" }, "No functions or classes found in this file (or its language isn't indexed).")));
+    // calls between this file's own symbols
+    const ids = new Set(syms.map(s => s.id));
+    const internal = [];
+    syms.forEach(s => (CALLS_OUT.get(s.id) || []).forEach(c => { if (ids.has(c.id)) internal.push({ source: s.id, target: c.id, weight: c.n, guess: c.g }); }));
+    if (internal.length >= 2 && syms.length <= 80) {
+      const host = h("div", { class: "card gcanvas" }, h("div", { class: "gbar" }, "How the functions in this file call each other"));
+      main.append(host);
+      const used = new Set(internal.flatMap(l => [l.source, l.target]));
+      const kcol = { class: "var(--c7)", function: "var(--c1)", method: "var(--c3)", module: "var(--c-other)" };
+      const nodes = syms.filter(s => used.has(s.id)).map(s => ({ id: s.id, label: s.kind === "module" ? "(top level)" : s.name, size: s.end - s.line + 1, color: kcol[s.kind], s }));
+      soon(() => sims.push(forceGraph(host, nodes, internal, { height: 400, minR: 6, spanR: 14, charge: -260,
+        tip: d => `<b>${esc(d.s.qual)}</b><br>${d.size} lines`, onClick: d => go({ scope: st.scope, file: st.file, symbol: d.id }) })));
+    }
+    const fi = FILE_INFO.get(st.file) || {};
+    const outs = FILE_OUT.get(st.file) || [], ins = FILE_IN.get(st.file) || [];
+    const fileItem = p => h("li", { onclick: () => go({ file: p }) }, kb("file"), h("span", { style: "overflow:hidden;text-overflow:ellipsis;white-space:nowrap" }, p));
+    sideAdd(h("h3", {}, base(st.file)), h("div", { class: "refs" }, ref(st.file)),
+      h("div", { class: "stats" }, h("div", {}, h("b", {}, fmtN(fi.loc || 0)), "lines"), h("div", {}, h("b", {}, fi.lang || "–"), "language"), h("div", {}, h("b", {}, modLabel(fi.module || "")), "module")),
+      h("div", { class: "ph" }, `Imports (${outs.length})`), outs.length ? h("ul", { class: "plist" }, outs.map(fileItem)) : h("div", { class: "muted" }, "No internal imports"),
+      h("div", { class: "ph" }, `Imported by (${ins.length})`), ins.length ? h("ul", { class: "plist" }, ins.map(fileItem)) : h("div", { class: "muted" }, "Not imported by other files (an entry point, a test, or unused)"));
+  }
+
+  /* --- level 4b: one function, its callers and callees */
+  function viewSymbol(st) {
+    const s = SYM_BY_ID.get(st.symbol);
+    const callers = (CALLS_IN.get(s.id) || []).slice().sort((a, b) => b.n - a.n);
+    const callees = (CALLS_OUT.get(s.id) || []).slice().sort((a, b) => b.n - a.n);
+    const MAXC = 12;
+    const box = h("div", { class: "focus" });
+    const wrap = card(null, box);
+    main.append(wrap);
+    soon(() => {
+      const W = Math.max(520, box.clientWidth), colW = Math.min(250, W * 0.3), cardH = 44, gap = 10, top = 26;
+      const L = callers.slice(0, MAXC), Rr = callees.slice(0, MAXC);
+      const moreL = callers.length - L.length, moreR = callees.length - Rr.length;
+      const rows = Math.max(L.length + (moreL ? 1 : 0), Rr.length + (moreR ? 1 : 0), 2);
+      const Hh = Math.max(top + rows * (cardH + gap) + 10, 200);
+      box.style.height = Hh + "px";
+      const svg = d3.select(box).append("svg");
+      const cx = (W - colW) / 2, cW = colW, cH = 92, cy = Math.max(top, (Hh + top) / 2 - cH / 2 - 10);
+      const colY = (i, n) => top + i * (cardH + gap) + Math.max(0, ((rows - n) * (cardH + gap)) / 2);
+      box.append(h("div", { class: "fcol", style: `left:0` }, `Called by (${callers.length})`), h("div", { class: "fcol", style: `left:${W - colW}px` }, `Calls (${callees.length})`));
+      const center = h("div", { class: "fcard center", style: `left:${cx}px;top:${cy}px;width:${cW}px;height:${cH}px` },
+        h("div", {}, kb(s.kind)), h("div", { class: "q", title: s.qual }, s.kind === "module" ? "Top-level code" : s.qual), h("div", { class: "f" }, `${base(s.file)}:${s.line} · ${s.end - s.line + 1} lines`));
+      box.append(center);
+      const side_ = (list, more, x, isLeft) => {
+        const n = list.length + (more ? 1 : 0);
+        list.forEach((c, i) => {
+          const t = SYM_BY_ID.get(c.id); if (!t) return;
+          const y = colY(i, n);
+          const same = t.file === s.file;
+          box.append(h("div", { class: "fcard" + (same ? " same" : ""), style: `left:${x}px;top:${y}px;width:${colW}px;height:${cardH}px`, title: `${t.qual}\n${t.file}:${t.line}${c.g === 1 ? "\n(matched by method name only)" : c.g === 2 ? "\n(passed as a value: registered as a callback or graph node, called later)" : ""}`, onclick: () => go({ symbol: t.id }) },
+            h("div", { class: "q" }, (c.g === 1 ? "≈ " : c.g === 2 ? "↪ " : "") + (t.kind === "module" ? `(top level) ${base(t.file)}` : t.qual)), h("div", { class: "f" }, `${same ? "same file" : t.file}:${t.line}`)));
+          const x1 = isLeft ? x + colW : cx + cW, y1 = isLeft ? y + cardH / 2 : cy + cH / 2;
+          const x2 = isLeft ? cx : x, y2 = isLeft ? cy + cH / 2 : y + cardH / 2, mx = (x1 + x2) / 2;
+          svg.append("path").attr("class", "edge" + (c.g ? " guess" : "")).attr("d", `M${x1},${y1}C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+          if (c.n > 1) svg.append("text").attr("class", "elabel").attr("x", isLeft ? x1 + 6 : x2 - 6).attr("y", (isLeft ? y1 : y2) - 4).attr("text-anchor", isLeft ? "start" : "end").text("×" + c.n);
+        });
+        if (more) box.append(h("div", { class: "fcard more", style: `left:${x}px;top:${colY(list.length, n)}px;width:${colW}px;height:${cardH}px` }, `+ ${more} more`));
+        if (!list.length) box.append(h("div", { class: "fempty", style: `left:${x}px;top:${cy + 20}px;width:${colW}px` },
+          isLeft ? "No callers found in the repo. It may be an entry point, a test, or called dynamically (by name, reflection, or a framework)." : "Calls nothing else in the repo."));
+      };
+      side_(L, moreL, 0, true);
+      side_(Rr, moreR, W - colW, false);
+    });
+    if (arr(s.ext).length) main.append(card(h("span", {}, "Calls outside the repo ", h("span", { class: "sub" }, "— libraries and frameworks")), h("div", { class: "chips2" }, s.ext.map(x => h("span", {}, x + "()")))));
+    const all = [...callers, ...callees];
+    if (all.some(c => c.g === 2)) main.append(h("p", { class: "muted", style: "font-size:12.5px;margin:-6px 0 0" }, "↪ and dashed lines: the function is passed as a value (registered as a callback, a LangGraph node, a route handler…) and called later by that framework."));
+    if (all.some(c => c.g === 1)) main.append(h("p", { class: "muted", style: "font-size:12.5px;margin:-6px 0 0" }, "≈ and dashed lines: matched by method name only (the only method with that name in the repo), so treat as likely, not certain."));
+    // side
+    const parent = s.parent ? SYMS.find(x => x.file === s.file && x.qual === s.parent) : null;
+    const siblings = parent ? SYMS.filter(x => x.file === s.file && x.parent === s.parent && x.id !== s.id) : [];
+    const note = SYM_NOTES.get(s.id);
+    sideAdd(h("div", {}, kb(s.kind)), h("h3", { style: "word-break:break-word" }, s.kind === "module" ? "Top-level code" : s.qual),
+      h("div", { class: "refs" }, ref(`${s.file}:${s.line}`)),
+      s.sig ? h("div", { class: "sigbox" }, (s.async ? "async " : "") + s.name + s.sig) : null,
+      arr(s.deco).length ? h("div", { class: "chips2" }, s.deco.map(d => h("span", {}, "@" + d))) : null,
+      note ? h("div", { class: "notebox", html: rich(note) }) : null,
+      s.doc ? h("p", { style: "margin:8px 0", class: "muted" }, s.doc) : null,
+      h("div", { class: "stats" }, h("div", {}, h("b", {}, s.end - s.line + 1), "lines"), h("div", {}, h("b", {}, callers.length), "callers"), h("div", {}, h("b", {}, callees.length), "callees")),
+      parent ? h("div", { class: "ph" }, "Defined in class") : null,
+      parent ? h("ul", { class: "plist" }, h("li", { onclick: () => go({ symbol: parent.id }) }, kb("class"), parent.qual)) : null,
+      siblings.length ? h("div", { class: "ph" }, `Other members (${siblings.length})`) : null,
+      siblings.length ? h("ul", { class: "plist" }, siblings.slice(0, 40).map(x => h("li", { onclick: () => go({ symbol: x.id }) }, kb(x.kind), x.name))) : null);
+    if (s.kind === "class") {
+      const ms = SYMS.filter(x => x.file === s.file && x.parent === s.qual);
+      if (ms.length) sideAdd(h("div", { class: "ph" }, `Methods (${ms.length})`), h("ul", { class: "plist" }, ms.map(x => h("li", { onclick: () => go({ symbol: x.id }) }, kb(x.kind), x.name, h("span", { class: "n" }, `${(CALLS_IN.get(x.id) || []).length} in`)))));
+    }
+  }
+
+  /* --- search */
+  const items = [...CODE_FILES.map(f => ({ t: "file", key: base(f.path).toLowerCase(), full: f.path.toLowerCase(), label: base(f.path), sub: f.path, go: { file: f.path } })),
+    ...SYMS.filter(s => s.kind !== "module").map(s => ({ t: s.kind, key: s.name.toLowerCase(), full: (s.qual + " " + s.file).toLowerCase(), label: s.qual, sub: `${s.file}:${s.line}`, go: { symbol: s.id } }))];
+  let hits = [], hi = 0;
+  function search() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { results.hidden = true; return; }
+    hits = items.map(it => [it, it.key === q ? 0 : it.key.startsWith(q) ? 1 : it.key.includes(q) ? 2 : it.full.includes(q) ? 3 : 9]).filter(x => x[1] < 9)
+      .sort((a, b) => a[1] - b[1] || a[0].label.length - b[0].label.length).slice(0, 14).map(x => x[0]);
+    hi = 0;
+    results.replaceChildren(...(hits.length ? hits.map((it, i) => h("button", { class: i === hi ? "on" : "", onmousedown: ev => { ev.preventDefault(); pick(it); } },
+      kb(it.t), h("span", { class: "q" }, it.label), h("span", { class: "f" }, it.sub))) : [h("div", { class: "empty", style: "padding:10px" }, "No matches")]));
+    results.hidden = false;
+  }
+  function pick(it) { results.hidden = true; input.value = ""; input.blur(); go(it.go); }
+  input.addEventListener("input", search);
+  input.addEventListener("focus", search);
+  input.addEventListener("blur", () => setTimeout(() => { results.hidden = true; }, 120));
+  input.addEventListener("keydown", ev => {
+    if (results.hidden || !hits.length) return;
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      ev.preventDefault(); hi = (hi + (ev.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+      results.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === hi));
+    } else if (ev.key === "Enter") { ev.preventDefault(); pick(hits[hi]); }
+    else if (ev.key === "Escape") { results.hidden = true; }
+  });
+
+  go(pendingExplore || {});
+  pendingExplore = null;
+}
+
+/* ----- system context: integrations, actors, failure modes, trust, config, deps, runtime */
+const CTX = M.context || {};
+const CS = S.context || { config: [], deps: [], libs: [], sinks: [] };
+const INTEG = arr(CTX.integrations), ACTORS = arr(CTX.actors);
+const INTEG_BY_NODE = new Map(INTEG.map(i => [i.node, i])), ACTOR_BY_NODE = new Map(ACTORS.map(a => [a.node, a]));
+const CFG_BY_NAME = new Map(arr(CS.config).map(c => [c.name, c]));
+const CFG_NOTES = new Map(arr(CTX.config_notes).map(n => [n.name, n]));
+const LIB_BY_PKG = new Map(arr(CS.libs).map(l => [l.package, l]));
+let flowsNav = null;
+const setKids = (el, ...k) => el.replaceChildren(...k.flat().filter(x => x != null && x !== false));
+
+function openFlow(name) {
+  const i = FLOWS.findIndex(f => f.name === name);
+  if (i < 0) return;
+  store.set("vc-flow", i);
+  if (flowsNav) flowsNav(i);
+  location.hash = "#flows";
+}
+const FAIL = {
+  fails: { cls: "crit", icon: "✕", label: "Run fails" },
+  degrades: { cls: "warn", icon: "▲", label: "Degrades" },
+  ignored: { cls: "good", icon: "✓", label: "Not needed" },
+};
+function failBadge(kind) {
+  const f = FAIL[kind] || { cls: "", icon: "?", label: kind || "Unknown" };
+  return h("span", { class: "sbadge " + f.cls }, h("b", {}, f.icon), f.label);
+}
+function symOrRef(r) {
+  if (!r) return null;
+  if (String(r).includes("::")) {
+    const s = SYM_BY_ID.get(r);
+    return h("button", { class: "symlink", title: r, onclick: () => openExplorer({ symbol: r }) }, kb(s ? s.kind : "function"), s ? s.qual : r.split("::")[1]);
+  }
+  return ref(r);
+}
+function libUsers(pkgs) {
+  const ids = new Set();
+  arr(pkgs).forEach(p => (LIB_BY_PKG.get(p)?.symbols || []).forEach(id => ids.add(id)));
+  return [...ids];
+}
+function integDetail(i) {
+  const auto = libUsers(i.libs).filter(id => !arr(i.code).includes(id));
+  const kv = (k, v) => v ? h("div", { class: "kv" }, h("span", {}, k), h("div", { html: rich(v) })) : null;
+  return [
+    h("div", { style: "display:flex;gap:8px;align-items:center;flex-wrap:wrap" }, i.kind ? h("span", { class: "pill" }, i.kind) : null, i.failure ? failBadge(i.failure) : null),
+    h("h3", {}, i.name), i.purpose ? h("p", { class: "muted", style: "margin:4px 0 10px", html: rich(i.purpose) }) : null,
+    kv("Sends", i.sends), kv("Receives", i.receives), kv("How", i.protocol), kv("Limits", i.limits),
+    i.failure_detail ? kv("If unavailable", i.failure_detail) : null,
+    arr(i.config).length ? h("div", { class: "ph" }, "Configured by") : null,
+    arr(i.config).length ? h("div", { class: "chips2" }, arr(i.config).map(n => {
+      const c = CFG_BY_NAME.get(n);
+      return h("span", { title: c ? `default: ${c.secret ? "(secret)" : (c.default ?? "none")}${c.in_example ? "\nlisted in .env.example" : ""}` : "not found by the scan" }, (c && c.secret ? "🔒 " : "") + n);
+    })) : null,
+    arr(i.code).length || auto.length ? h("div", { class: "ph" }, "Code that talks to it") : null,
+    arr(i.code).length ? h("div", { class: "symlist" }, arr(i.code).map(symOrRef)) : null,
+    auto.length ? h("div", { class: "muted", style: "font-size:12px;margin:8px 0 4px" }, `Also calls ${arr(i.libs).join(", ")} (found by the scan):`) : null,
+    auto.length ? h("div", { class: "symlist" }, auto.slice(0, 14).map(symOrRef), auto.length > 14 ? h("span", { class: "muted" }, `+${auto.length - 14} more`) : null) : null,
+    refs(i.at),
+  ];
+}
+function actorDetail(a) {
+  return [
+    h("span", { class: "pill" }, "Actor"), h("h3", {}, a.name),
+    a.goal ? h("p", { class: "muted", style: "margin:4px 0 10px", html: rich(a.goal) }) : null,
+    arr(a.entry).length ? h("div", { class: "ph" }, "Comes in through") : null, arr(a.entry).length ? h("div", { class: "symlist" }, arr(a.entry).map(symOrRef)) : null,
+    arr(a.flows).length ? h("div", { class: "ph" }, "Flows that serve them") : null,
+    arr(a.flows).length ? h("ul", { class: "plist" }, arr(a.flows).map(n => h("li", { onclick: () => openFlow(n) }, icon("flows"), n))) : null,
+  ];
+}
+
+function buildContext(el) {
+  el.append(head("C4 level 1", "System context",
+    "Who uses the system, what it depends on, what crosses its edges, and what happens when something outside it breaks."));
+  const panel = h("div", { class: "card panel" });
+  let select = null;
+  function showDefault() {
+    setKids(panel,
+      h("div", { class: "ph", style: "margin-top:0" }, "Click a box in the diagram"),
+      h("p", { class: "muted", style: "margin:4px 0 8px" }, "or pick one here."),
+      ACTORS.length ? h("div", { class: "ph" }, `Actors (${ACTORS.length})`) : null,
+      ACTORS.length ? h("ul", { class: "plist" }, ACTORS.map(a => h("li", { onclick: () => select(a.node) }, icon("overview"), a.name))) : null,
+      INTEG.length ? h("div", { class: "ph" }, `External systems (${INTEG.length})`) : null,
+      INTEG.length ? h("ul", { class: "plist" }, INTEG.map(i => h("li", { onclick: () => select(i.node) }, h("span", { style: "flex:1" }, i.name), i.failure ? failBadge(i.failure) : null))) : null,
+    );
+  }
+  select = node => {
+    const i = INTEG_BY_NODE.get(node), a = ACTOR_BY_NODE.get(node);
+    if (!i && !a) return showDefault();
+    panel.replaceChildren(h("div", { style: "text-align:right;margin-bottom:-8px" }, h("button", { class: "ibtn", title: "Back to the list", onclick: showDefault }, "✕")),
+      ...(i ? integDetail(i) : actorDetail(a)).flat().filter(Boolean));
+  };
+  const attachCtx = svg => svg.querySelectorAll("g.node").forEach(g => {
+    const m = /^flowchart-(.+)-\d+$/.exec(g.id || "");
+    const key = m && m[1];
+    if (!key || !(INTEG_BY_NODE.has(key) || ACTOR_BY_NODE.has(key))) return;
+    g.classList.add("drill");
+    g.addEventListener("click", ev => { ev.stopPropagation(); select(key); panel.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
+  });
+  const integCount = INTEG.length + ACTORS.length;
+  el.append(tabs([
+    A.context?.mermaid && ["Map", () => {
+      showDefault();
+      return [
+        integCount ? h("div", { class: "drillhint" }, icon("explorer"), "Click a box to see what crosses that edge, the code involved, and what happens if it fails") : null,
+        h("div", { class: "ctxgrid" }, h("div", {}, diagramCard(A.context.mermaid, { caption: "Level 1 · System context", onRender: attachCtx }), notesP(A.context.notes)), integCount ? panel : null),
+      ];
+    }],
+    INTEG.some(i => i.failure) && ["Failure modes", () => {
+      const n = INTEG.filter(i => i.failure === "fails").length;
+      return card(h("span", {}, "What if it's down? ", h("span", { class: "sub" }, `— ${n} of ${INTEG.length} external systems can stop a run`)),
+        h("div", { class: "scroll-x" }, h("table", { class: "tbl" },
+          h("thead", {}, h("tr", {}, h("th", {}, "System"), h("th", {}, "Used for"), h("th", {}, "If unavailable"), h("th", {}, "What happens"), h("th", {}, "Handled in"))),
+          h("tbody", {}, [...INTEG].sort((a, b) => ["fails", "degrades", "ignored"].indexOf(a.failure) - ["fails", "degrades", "ignored"].indexOf(b.failure)).map(i => h("tr", {},
+            h("td", {}, h("b", {}, i.name)), h("td", { html: rich(i.purpose || "") }), h("td", {}, failBadge(i.failure)),
+            h("td", { html: rich(i.failure_detail || "") }), h("td", {}, h("div", { class: "symlist" }, arr(i.failure_at || i.at).map(symOrRef)))))))));
+    }],
+    (CTX.trust || arr(CS.sinks).length) && ["Trust boundaries", () => buildTrust()],
+    arr(CS.config).length && ["Configuration", () => buildConfig()],
+    (arr(CS.deps).length || arr(CS.libs).length) && ["Dependencies", () => buildDeps()],
+    CTX.runtime?.data && ["Runtime", () => buildRuntime(CTX.runtime)],
+  ]));
+}
+
+const SINK_LEVEL = { "code execution": "crit", "process spawn": "crit", "unsafe deserialization": "crit", "html injection": "crit", "dynamic import": "warn", "file deletion": "warn", "network": "" };
+const TRUST_LEVEL = { untrusted: "crit", secret: "warn", internal: "" };
+function buildTrust() {
+  const T = CTX.trust || {}, out = [];
+  if (T.mermaid) out.push(diagramCard(T.mermaid, { caption: "Trust zones and what crosses them" }), notesP(T.notes));
+  if (arr(T.crossings).length) out.push(h("div", { class: "card", style: "margin-top:16px" }, h("h2", { class: "card-t" }, "Boundary crossings"),
+    h("div", { class: "scroll-x" }, h("table", { class: "tbl" },
+      h("thead", {}, h("tr", {}, h("th", {}, "From → to"), h("th", {}, "What crosses"), h("th", {}, "Trust"), h("th", {}, "Risk"), h("th", {}, "Where"))),
+      h("tbody", {}, arr(T.crossings).map(c => h("tr", {},
+        h("td", { style: "white-space:nowrap" }, h("b", {}, c.from), " → ", h("b", {}, c.to)), h("td", { html: rich(c.data || "") }),
+        h("td", {}, h("span", { class: "sbadge " + (TRUST_LEVEL[c.level] ?? "") }, c.level || "?")), h("td", { html: rich(c.risk || "") }),
+        h("td", {}, h("div", { class: "symlist" }, arr(c.at).map(symOrRef))))))))));
+  const sinks = arr(CS.sinks);
+  if (sinks.length) {
+    const kinds = {}; sinks.forEach(x => { kinds[x.kind] = (kinds[x.kind] || 0) + 1; });
+    out.push(h("div", { class: "card", style: "margin-top:16px" }, h("h2", { class: "card-t" }, "Boundary calls found in the code ", h("span", { class: "sub" }, "— found by the scan, not judged")),
+      h("div", { class: "chips2", style: "margin-bottom:10px" }, Object.entries(kinds).map(([k, n]) => h("span", { class: "sbadge " + (SINK_LEVEL[k] ?? "") }, `${k} ×${n}`))),
+      h("div", { class: "scroll-x" }, h("table", { class: "tbl" },
+        h("thead", {}, h("tr", {}, h("th", {}, "Kind"), h("th", {}, "Call"), h("th", {}, "Where"), h("th", {}, "In function"))),
+        h("tbody", {}, sinks.slice(0, 120).map(x => h("tr", {},
+          h("td", {}, h("span", { class: "sbadge " + (SINK_LEVEL[x.kind] ?? "") }, x.kind)), h("td", { class: "mono" }, x.call),
+          h("td", {}, ref(`${x.file}:${x.line}`)), h("td", {}, x.symbol ? symOrRef(x.symbol) : null))))))));
+  }
+  return out;
+}
+
+function buildConfig() {
+  const rows = arr(CS.config).map(c => ({ ...c, note: CFG_NOTES.get(c.name) }));
+  arr(CTX.config_notes).forEach(n => { if (!CFG_BY_NAME.has(n.name)) rows.push({ name: n.name, note: n, sources: [], read_at: [], secret: /KEY|TOKEN|SECRET|PASSWORD/i.test(n.name) }); });
+  rows.sort((a, b) => (!!b.note - !!a.note) || (b.secret - a.secret) || a.name.localeCompare(b.name));
+  let filter = "all", q = "";
+  const tbody = h("tbody");
+  const hasExample = rows.some(r => r.in_example);
+  const filters = [["all", "All"], ["annotated", "Explained"], ["secret", "Secrets"], ...(hasExample ? [["example", "In .env.example"], ["undoc", "Not in .env.example"]] : [])];
+  const seg = h("div", { class: "seg" }, filters.map(([v, l]) => h("button", { "data-v": v, onclick: () => { filter = v; fill(); } }, l)));
+  const input = h("input", { class: "search", style: "margin:0", placeholder: `Filter ${rows.length} settings…`, type: "search" });
+  input.addEventListener("input", () => { q = input.value.trim().toLowerCase(); fill(); });
+  function fill() {
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === filter));
+    const vis = rows.filter(r => (filter === "all" || (filter === "annotated" && r.note) || (filter === "secret" && r.secret) || (filter === "example" && r.in_example) || (filter === "undoc" && !r.in_example))
+      && (!q || (r.name + " " + (r.note?.controls || "") + " " + (r.note?.effect || "")).toLowerCase().includes(q)));
+    tbody.replaceChildren(...vis.map(r => h("tr", {},
+      h("td", { style: "white-space:nowrap" }, h("span", { class: "mono" }, (r.secret ? "🔒 " : "") + r.name), r.setting ? h("div", { class: "muted mono", style: "font-size:11px" }, r.setting) : null),
+      h("td", { class: "mono", style: "font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis" }, r.secret ? "—" : (r.default ?? "")),
+      hasExample ? h("td", { style: "text-align:center" }, r.in_example ? "✓" : "") : null,
+      h("td", {}, r.note ? h("div", { html: rich(r.note.controls || "") }) : null, r.note?.effect ? h("div", { class: "muted", style: "font-size:12.5px", html: rich(r.note.effect) }) : null),
+      h("td", {}, r.note?.system ? h("span", { class: "pill" }, INTEG_BY_NODE.get(r.note.system)?.name || r.note.system) : null),
+      h("td", {}, h("div", { class: "symlist" }, [...arr(r.read_at), ...arr(r.sources).filter(s => s.includes(":"))].slice(0, 2).map(x => ref(x, { short: true })))))));
+  }
+  fill();
+  const secrets = rows.filter(r => r.secret).length, undoc = rows.filter(r => !r.in_example).length;
+  return card(h("span", {}, "Configuration surface ", h("span", { class: "sub" }, `— ${rows.length} settings, ${secrets} secrets, ` + (hasExample ? `${undoc} not in .env.example` : "and no .env.example in the repo"))),
+    h("div", { class: "tmbar" }, input, seg),
+    h("div", { class: "scroll-x" }, h("table", { class: "tbl" }, h("thead", {}, h("tr", {}, h("th", {}, "Name"), h("th", {}, "Default"), hasExample ? h("th", {}, ".env.example") : null, h("th", {}, "What it controls"), h("th", {}, "System"), h("th", {}, "Read in"))), tbody)),
+    h("p", { class: "muted", style: "font-size:12px;margin:10px 0 0" }, "Collected from the code (env reads, settings classes) and .env.example-style files. Your real .env is never read, and secret defaults are hidden."));
+}
+
+function buildDeps() {
+  const deps = arr(CS.deps), libs = arr(CS.libs).filter(l => !l.stdlib);
+  const usedBy = d => { const l = LIB_BY_PKG.get(d.import_name) || libs.find(x => x.package.toLowerCase() === String(d.import_name).toLowerCase()); return l || null; };
+  const declared = new Set(deps.map(d => String(d.import_name).toLowerCase()));
+  const undeclared = libs.filter(l => !declared.has(l.package.toLowerCase()) && !declared.has(l.package.split(".")[0].toLowerCase()));
+  const unused = deps.filter(d => !d.dev && !usedBy(d));
+  const groups = {};
+  deps.forEach(d => { const g = d.dev ? "dev / test" : d.category; (groups[g] = groups[g] || []).push(d); });
+  const order = ["llm", "web / ui", "data / storage", "queues / jobs", "http / rpc", "cloud", "observability", "config / validation", "library", "dev / test"];
+  const out = [];
+  const row = d => {
+    const l = usedBy(d);
+    const det = h("div", { class: "symlist", hidden: true }, l ? l.symbols.slice(0, 30).map(symOrRef) : null);
+    return [h("tr", {},
+      h("td", {}, h("b", {}, d.name), d.ecosystem !== "python" ? h("span", { class: "muted", style: "font-size:11.5px" }, " · " + d.ecosystem) : null),
+      h("td", { class: "mono", style: "font-size:12px" }, d.spec || ""),
+      h("td", {}, l ? h("button", { class: "linkbtn", onclick: () => { det.hidden = !det.hidden; } }, `${plural(l.symbol_count, "function")} ▾`) : h("span", { class: "muted" }, d.dev ? "dev tool" : "not called directly")),
+      h("td", { class: "mono muted", style: "font-size:11.5px" }, l ? l.top_names.slice(0, 4).join(", ") : "")),
+      h("tr", { class: "detrow" }, h("td", { colspan: 4, style: "padding:0 10px" }, det))];
+  };
+  const cats = Object.keys(groups).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  out.push(h("div", { class: "chips2", style: "margin-bottom:12px" }, cats.map(c => h("span", {}, `${c} ×${groups[c].length}`))));
+  cats.forEach(c => out.push(card(h("span", {}, c, " ", h("span", { class: "sub" }, `— ${groups[c].length}`)),
+    h("div", { class: "scroll-x" }, h("table", { class: "tbl deptbl" }, h("colgroup", {}, h("col", { style: "width:28%" }), h("col", { style: "width:14%" }), h("col", { style: "width:18%" }), h("col", {})), h("tbody", {}, groups[c].map(row)))))));
+  if (undeclared.length || unused.length) out.push(h("div", { class: "grid2", style: "margin-top:16px" },
+    undeclared.length ? card("Used but not declared", h("p", { class: "muted", style: "margin:0 0 8px;font-size:12.5px" }, "Imported by the code but missing from the manifests: it works only because something else installs it."),
+      h("ul", { class: "plist" }, undeclared.slice(0, 20).map(l => h("li", { onclick: () => l.symbols[0] && openExplorer({ symbol: l.symbols[0] }) }, h("b", {}, l.package), h("span", { class: "n" }, plural(l.symbol_count, "function")))))) : null,
+    unused.length ? card("Declared but never called directly", h("p", { class: "muted", style: "margin:0 0 8px;font-size:12.5px" }, "Could be a plugin, a runtime requirement of another package, or genuinely unused."),
+      h("ul", { class: "plist" }, unused.slice(0, 20).map(d => h("li", {}, h("b", {}, d.name), h("span", { class: "n" }, d.category))))) : null));
+  return out;
+}
+
+function buildRuntime(rt) {
+  const R = rt.data, out = [];
+  const c = R.calls_per_run || {}, sp = R.span_seconds;
+  const secs = s => s == null ? "–" : s >= 90 ? `${(s / 60).toFixed(1)} min` : `${Math.round(s)} s`;
+  out.push(h("div", { class: "tiles" }, [
+    ["Runs analysed", fmtN(R.runs), `${fmtN(R.records)} records from ${rt.source || base(R.source)}`],
+    ["Calls per run", c.median ?? "–", `range ${c.min}–${c.max}, mean ${c.mean}`],
+    sp ? ["Run time", secs(sp.median), `median, first to last call · max ${secs(sp.max)}`] : null,
+    ["Runs with loops", R.pct_runs_with_repeats + "%", `${R.runs_with_repeats} runs repeated a stage`],
+  ].filter(Boolean).map(([l, v, s]) => h("div", { class: "tile" }, h("div", { class: "tile-l" }, l), h("div", { class: "tile-v" }, v), h("div", { class: "tile-s", title: s }, s)))));
+  if (arr(rt.findings).length) out.push(card("What the traces show", h("ul", { class: "qlist" }, rt.findings.map(f => h("li", { html: rich(f) })))));
+  const st = arr(R.stages), useTok = R.has?.tokens, useSize = R.has?.sizes;
+  const maxPct = 100, maxPer = Math.max(...st.map(s => s.avg_per_run), 1);
+  const maxSize = Math.max(...st.map(s => (useTok ? s.avg_tokens_in : s.avg_prompt_chars) || 0), 1);
+  const bar = (v, mx, label) => h("div", { class: "rbar" }, h("div", { class: "bar", style: `width:${Math.max(2, 100 * (v || 0) / mx)}%` }), h("span", {}, label));
+  out.push(card(h("span", {}, "Stages, in typical order ", h("span", { class: "sub" }, "— each bar has its own scale")),
+    h("div", { class: "scroll-x" }, h("table", { class: "tbl" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Stage"), h("th", {}, "Runs it appears in"), h("th", {}, "Calls per run"), useTok || useSize ? h("th", {}, useTok ? "Input tokens (avg)" : "Prompt size (avg chars)") : null, R.has?.timing ? h("th", { class: "num" }, "Time to next call") : null)),
+      h("tbody", {}, st.map(s => h("tr", {},
+        h("td", { class: "mono", style: "font-size:12.5px" }, s.stage),
+        h("td", {}, bar(s.pct_runs, maxPct, s.pct_runs + "%")),
+        h("td", {}, bar(s.avg_per_run, maxPer, `${s.avg_per_run} (max ${s.max_per_run})`)),
+        useTok || useSize ? h("td", {}, bar(useTok ? s.avg_tokens_in : s.avg_prompt_chars, maxSize, fmtN(Math.round((useTok ? s.avg_tokens_in : s.avg_prompt_chars) || 0)))) : null,
+        R.has?.timing ? h("td", { class: "num" }, s.avg_gap_s != null ? secs(s.avg_gap_s) : "–") : null)))))));
+  const ex = arr(R.sequence_examples)[0];
+  if (ex) {
+    const keys = [...new Set(ex.stages)], color = palette(keys);
+    out.push(card(h("span", {}, "One real run, call by call ", h("span", { class: "sub" }, `— ${ex.stages.length} calls; repeats show the loops`)),
+      h("div", { class: "seqrow" }, ex.stages.map((s, i) => h("span", { class: "seqchip", style: `border-color:${color(s)}`, title: `#${i + 1} ${s}` }, h("i", { class: "sw", style: `background:${color(s)}` }), s)))));
+  }
+  if (rt.notes) out.push(notesP(rt.notes));
+  out.push(h("p", { class: "muted", style: "font-size:12px" }, "Only counts, names, sizes and timings were read from the traces; prompts and responses stay where they are. \"Time to next call\" includes any non-LLM work in between (code execution, validation)."));
+  return out;
+}
+
 /* ---------------------------------------------------------- shell */
 const main = document.getElementById("main"), nav = document.getElementById("nav");
 document.getElementById("brandName").textContent = NAME;
@@ -1122,10 +1820,11 @@ function show(id) {
       if (!built[id]) { built[id] = true; try { s.build(el); } catch (err) { console.error(err); el.append(h("div", { class: "derr" }, "This view failed to render: " + err.message)); } }
     } else el.hidden = true;
   }
+  if (id === "explorer" && pendingExplore && explorerNav) { explorerNav(pendingExplore); pendingExplore = null; }
   nav.querySelectorAll("a").forEach(a => a.classList.toggle("on", a.dataset.id === id));
   window.scrollTo(0, 0);
   untip();
-  requestAnimationFrame(renderPending);
+  soon(renderPending);
 }
 const seg = document.getElementById("themeSeg");
 [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].forEach(([v, l]) => seg.append(h("button", { "data-v": v, onclick: () => { themePref = v; store.set("vc-theme", v); applyTheme(); } }, l)));
@@ -1135,6 +1834,7 @@ esel.addEventListener("change", () => { editor = esel.value; store.set("vc-edito
 if (!HAS_D3 || !window.mermaid) {
   document.getElementById("banner").append(h("div", { class: "banner" }, "Some chart libraries couldn't load (are you offline?). Diagrams fall back to their source; connect to the internet and reload for the full view."));
 }
+window.codebaseMap = { open: openExplorer };  // e.g. codebaseMap.open({ symbol: "path::Class.method" })
 applyTheme();
 addEventListener("hashchange", () => show(location.hash.slice(1)));
 show(location.hash.slice(1));
