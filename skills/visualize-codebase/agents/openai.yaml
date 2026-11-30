@@ -1,0 +1,5 @@
+interface:
+  display_name: "Visualize Codebase"
+  short_description: "Deep-dive a repo and open an interactive visual map of it"
+policy:
+  allow_implicit_invocation: false
