@@ -1,6 +1,6 @@
 ---
 name: visualize-codebase
-description: Deep-dive a codebase and build an interactive visual map of it as one local HTML page. The page covers C4 context and container diagrams, a clickable module dependency graph, sequence diagrams of the key flows traced through real code, ER and state diagrams, a churn × size hotspot chart, a file treemap, git history and an ordered reading path, with every claim linked to the exact file:line. Use this whenever someone wants to understand, learn, onboard onto, explore or get a picture of an existing codebase or repo: "help me understand this codebase", "visualize this project", "give me a map of this repo", "I'm new to this code, where do I start", "show me the architecture", "draw diagrams of how this works", even when they don't say "visual" or "diagram". Not for designing a system that doesn't exist yet.
+description: Deep-dive a codebase and build an interactive visual map of it as one local HTML page. The page covers C4 context (actors, every external system with its data, config, failure behaviour and trust boundaries, plus runtime stats from run traces when the repo keeps them) and container diagrams (click a container to drill into its files, then into any function's callers and callees), a clickable module dependency graph, sequence diagrams of the key flows traced through real code, ER and state diagrams, a churn × size hotspot chart, a file treemap, git history and an ordered reading path, with every claim linked to the exact file:line. Use this whenever someone wants to understand, learn, onboard onto, explore or get a picture of an existing codebase or repo: "help me understand this codebase", "visualize this project", "give me a map of this repo", "I'm new to this code, where do I start", "show me the architecture", "draw diagrams of how this works", even when they don't say "visual" or "diagram". Not for designing a system that doesn't exist yet.
 disable-model-invocation: true
 argument-hint: "[repo path] [quick|deep] [--out <dir>]"
 ---
@@ -10,7 +10,7 @@ argument-hint: "[repo path] [quick|deep] [--out <dir>]"
 The goal is a page that someone new to the code can open and, within a few minutes, know what the system is, how it's built, how its main operations work, and where to start reading. It's the visual approach to learning a codebase, done for them.
 
 The work is split between two parties:
-- **Scripts do the counting.** `scan.py` collects files, lines, languages, git churn, authors, co-change pairs and the import graph. These are facts a script gets right and a model would waste time estimating.
+- **Scripts do the counting.** `scan.py` collects files, lines, languages, git churn, authors, co-change pairs, the import graph, and (through `symbols.py`) every function and class with a call graph between them. These are facts a script gets right and a model would waste time estimating.
 - **You do the understanding.** You read the code and write `map.json`, which holds what no script can produce: what each part is *for*, how requests actually flow, what the data means, and what to read first. Write each diagram from code you read and cite the lines.
 
 `build.py` merges the scan and your map into one self-contained `codebase-map.html` and opens it in the browser. Everything stays on the user's machine. Don't publish it anywhere unless they ask.
@@ -39,8 +39,19 @@ Read the README, the manifests (`package.json`, `pyproject.toml`, `go.mod`, …)
 
 - the one-line purpose, the stack and how to run it, for `project`.
 - **C4 context:** the system as one box, its users, and the external systems it calls (databases, APIs, LLM providers, queues, auth). Env vars and client libraries in the dependencies tell you about integrations the README forgets.
-- **C4 containers:** the separately runnable pieces (web app, API, worker, CLI, DB, cache) and how they talk to each other (HTTP, queue, file, in-process).
+- **C4 containers:** the separately runnable pieces (web app, API, worker, CLI, DB, cache) and how they talk to each other (HTTP, queue, file, in-process). Then give each code-backed container a `drill` entry: the paths (or module ids) that implement it. This makes its box clickable in the page, and the click opens the code explorer on those files. That explorer is the drill-down from containers to files (level 3) to individual functions with their callers and callees (level 4). Leave stores and external systems out of `drill`, because they have no code here.
 - **Layers**, if the code has a clear layering. Skip it for small repos where layers would be invented.
+
+### 2b. System context: what crosses the edges
+
+The context diagram says *who* and *what*. This step adds *how*, *with what data*, and *what happens when it breaks*. It fills `map.context` (see the schema). The scan has done the legwork: `context.config` (env vars and settings fields), `context.deps` (manifests), `context.libs` (which functions call which package) and `context.sinks` (calls to `exec`/`eval`, process spawns, unsafe deserialization, network, file deletion).
+
+- **Actors:** one box per real front door (CLI user, web user, API client, scheduled job, developer), not one generic "User". Each gets a goal, its entry points and the flows that serve it.
+- **Integrations:** for every external box (APIs, databases, queues, SaaS, the file system when it matters), read the client code and record what's sent and received, the protocol, the limits (timeouts, retries, quotas), the config that controls it, and the packages it uses. The page then lists every function calling those packages.
+- **Failure behaviour:** for each integration, decide `fails`, `degrades` or `ignored` by reading the error handling around the call. Follow the exception: is it caught, retried, swallowed, or does it end the run? Cite where that's decided in `failure_at`. This is the most useful column on the page, so don't guess it.
+- **Trust boundaries:** draw `trust.mmd` with zones as subgraphs (untrusted input, the process, third parties, storage) and list each crossing with its level. Start from the scan's boundary calls. Every code execution, process spawn or deserialization of data from outside is a crossing worth a row, especially when model or user output reaches it.
+- **Config notes:** explain the settings that change behaviour or which systems get contacted. Grep each `EXEC_*`/`*_ENABLED`-style setting for real use, and call out declared-but-unused settings; they mislead readers.
+- **Runtime evidence:** look for run traces or logs (`llm_runs/`, `traces/`, `*.jsonl` logs, exported spans). If you find them, run `python $SKILL/scripts/traces.py <dir> --out <outdir>/runtime.json`, reference it as `"data": "@runtime.json"`, and turn the numbers into 3–5 plain `findings`: calls per run, run time, how often loops happen, where runs stop. Skip this when there are no traces. Never paste prompt or response text from traces into the map.
 
 ### 3. Modules
 
@@ -58,6 +69,8 @@ Pick the 2–4 most important things the system *does*. The route/command candid
 4. Write it as a `sequenceDiagram` with 4–8 participants (files, classes or external systems), using `alt` for the important branches and `loop` for retries and iterations. Then list `steps` in the same order, each with the `path:line` that does it.
 
 If a hop goes somewhere dynamic, such as a plugin registry, DI or reflection, say so in the step and don't guess the target.
+
+The scan's `symbols` section already holds every function, class and method, plus a call graph: exact for Python, best effort for JS/TS and Go. Use it to find callers quickly; `grep` the symbol id in `scan.json`. Then add a `symbol_notes` line for each function your flows pass through, and for the top "most called" ones in the scan summary. Those notes appear when someone drills down to that function.
 
 ### 5. Data and states
 
@@ -100,8 +113,8 @@ Keep the findings in the page rather than repeating them in chat.
 
 | Depth | Flows | Modules annotated | Data / states | Notes |
 |---|---|---|---|---|
-| `quick` | 1–2 | the top ~8 | ER only if obvious | reading path; skip glossary |
-| standard | 2–3 | all non-trivial | yes | everything, kept short |
+| `quick` | 1–2 | the top ~8 | ER only if obvious | integrations + failure modes; reading path; skip glossary |
+| standard | 2–3 | all non-trivial | yes | everything, including the full system context; runtime if traces exist |
 | `deep` | 3–5 | all | yes, plus states for every lifecycle | full glossary and risks |
 
 On a big repo (thousands of files), map the part that matters: the main app, not every package in a monorepo. Say what you left out in `questions` or `data.notes`. If the user named an area ("just the backend"), scope the flows and modules to it, but still run the scan on the whole repo for context.

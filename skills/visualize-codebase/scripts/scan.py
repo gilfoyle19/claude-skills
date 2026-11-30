@@ -25,6 +25,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from symbols import build_symbols  # sibling module: function/class index + call graph
+from context import scan_config, scan_deps  # sibling module: config surface + declared dependencies
+
 IGNORE_DIRS = {
     ".git", "node_modules", "dist", "build", "out", "target", "vendor", ".venv",
     "venv", "env", "__pycache__", ".next", ".nuxt", ".cache", "coverage",
@@ -161,10 +164,27 @@ class Resolver:
             return cands
         parts = mod.split(".")
         for i in range(len(parts), 0, -1):
-            f = self.py_mods.get(".".join(parts[:i]))
+            f = self.py_module(".".join(parts[:i]))
             if f:
                 return [f]
         return []
+
+    def py_module(self, dotted: str) -> str | None:
+        """File for an absolute module name, only when it's rooted at a source root.
+
+        Every path suffix is registered, so "langsmith" would also match a local
+        pkg/services/langsmith.py; that's a different module, so reject matches whose
+        leftover prefix is itself inside a package.
+        """
+        f = self.py_mods.get(dotted)
+        if not f:
+            return None
+        stem = f[:-len("/__init__.py")] if f.endswith("/__init__.py") else f[:-3]
+        modpath = dotted.replace(".", "/")
+        prefix = stem[: -len(modpath)].rstrip("/") if stem.endswith(modpath) else ""
+        if prefix and f"{prefix}/__init__.py" in self.files:
+            return None
+        return f
 
     def js(self, src: str, spec: str) -> list[str]:
         if spec.startswith("."):
@@ -502,6 +522,16 @@ def main() -> None:
     route_files.sort(key=lambda r: -r["matches"])
     state_files.sort(key=lambda r: -r["matches"])
 
+    # --- function/class index + call graph (for the code explorer's drill-down)
+    symbols = build_symbols(texts, R)
+    context = {
+        "config": scan_config(repo, files, texts),
+        "deps": scan_deps(repo, files),
+        "libs": symbols.pop("libs"),
+        "sinks": symbols.pop("sinks"),
+    }
+    file_edge_list = sorted({(a, b) for a, b in file_edges})
+
     total_loc = sum(lang_loc.values())
     scan = {
         "generated_at": dt.datetime.now().isoformat(timespec="seconds"),
@@ -518,7 +548,12 @@ def main() -> None:
             "module_edges": [{"from": a, "to": b, "weight": w} for (a, b), w in edge_w.most_common()],
             "cycles": [list(c) for c in cycles], "most_imported": most_imported,
             "file_edge_count": len(file_edges),
+            "file_edges": [list(e) for e in file_edge_list[:12000]],
         },
+        "code_files": [{"path": f, "module": module_of(f, depth), "loc": loc_by_path[f], "lang": lang_by_path[f]}
+                       for f in sorted(code_files)],
+        "symbols": symbols,
+        "context": context,
         "tree": tree,
         "signals": {
             "entry_points": entry_points[:25], "key_files": key_files[:40],
@@ -556,6 +591,26 @@ def main() -> None:
     p("data-model candidates: " + ", ".join(s["data_files"][:15]))
     p("route/command candidates: " + ", ".join(f"{r['path']}({r['matches']})" for r in s["route_files"][:12]))
     p("state/lifecycle candidates: " + ", ".join(f"{r['path']}({r['matches']})" for r in s["state_files"][:8]))
+    st = symbols["stats"]
+    p(f"\nsymbols: {st['classes']} classes, {st['functions']} functions, {st['methods']} methods; "
+      f"{st['calls']} resolved call edges ({st['guessed']} guessed by name), "
+      f"{st['references']} functions passed as values (callbacks, graph nodes)"
+      + ("; TRUNCATED at the symbol cap" if st["truncated"] else ""))
+    fan = collections.Counter()
+    for a, b, n, g in symbols["calls"]:
+        fan[b] += 1
+    p("most called (by distinct callers): " + ", ".join(f"{sid}({n})" for sid, n in fan.most_common(10)))
+    p("symbol ids look like 'path::Class.method'; use them for map.json symbol_notes")
+    cfg = context["config"]
+    p(f"\nconfig: {len(cfg)} env vars / settings ({sum(c['secret'] for c in cfg)} look secret); "
+      + ", ".join(c["name"] for c in cfg[:30]))
+    p("declared deps: " + ", ".join(f"{d['name']}[{d['category']}]" for d in context["deps"] if not d["dev"])[:900])
+    ext = [l for l in context["libs"] if not l["stdlib"]]
+    p("external libraries used (functions calling them): " + ", ".join(f"{l['package']}({l['symbol_count']})" for l in ext[:20]))
+    kinds = collections.Counter(x["kind"] for x in context["sinks"])
+    p("boundary calls: " + (", ".join(f"{k} x{n}" for k, n in kinds.most_common()) or "none found"))
+    for x in [x for x in context["sinks"] if x["kind"] in ("code execution", "process spawn", "unsafe deserialization")][:10]:
+        p(f"  {x['kind']}: {x['call']} at {x['file']}:{x['line']}")
 
 
 if __name__ == "__main__":

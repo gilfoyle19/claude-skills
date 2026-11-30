@@ -19,7 +19,15 @@ Paths are repo-relative with forward slashes. Wherever you cite code, use `"path
 
   "architecture": {
     "context":    { "mermaid": "@diagrams/context.mmd", "notes": "What sits outside the system and why it matters." },
-    "containers": { "mermaid": "@diagrams/containers.mmd", "notes": "The deployable/runnable pieces and how they talk." },
+    "containers": {
+      "mermaid": "@diagrams/containers.mmd", "notes": "The deployable/runnable pieces and how they talk.",
+      // drill-down: each key is a node id from containers.mmd; clicking that box opens the code explorer
+      // on these files. Use path prefixes (dirs or files) and/or module ids from scan.json.
+      "drill": {
+        "api":    { "label": "API", "paths": ["app/routers", "app/main.py"] },
+        "worker": { "label": "Worker", "paths": ["app/tasks.py"], "modules": ["app/jobs"] }
+      }
+    },
     "layers":     [ {"name": "API", "what": "FastAPI routers, request validation", "paths": ["app/routers"]} ]  // top to bottom
   },
 
@@ -62,6 +70,49 @@ Paths are repo-relative with forward slashes. Wherever you cite code, use `"path
     // ordered: the 6-12 files a newcomer should read, in this order, and what they'll learn
     { "path": "README.md", "why": "What it is and how to run it" },
     { "path": "app/routers/sales.py:27", "why": "The busiest endpoint, end to end" }
+  ],
+
+  "context": {
+    // Everything here hangs off the context diagram: `node` = a node id in context.mmd, which makes that box clickable.
+    "actors": [
+      { "node": "clerk", "name": "Shop clerk", "goal": "Record sales at the till and see low stock",
+        "entry": ["app/routers/sales.py:27"], "flows": ["A sale reduces stock and may trigger a reorder"] }   // exact flow names
+    ],
+    "integrations": [
+      { "node": "db", "name": "PostgreSQL", "kind": "Database",
+        "purpose": "System of record for books, stock and orders",
+        "sends": "SQL via SQLAlchemy sessions", "receives": "Rows",
+        "protocol": "TCP, psycopg; pool of 10", "limits": "5 s statement timeout; no retries",
+        "config": ["DATABASE_URL"],                         // names from scan.json context.config
+        "libs": ["sqlalchemy", "psycopg"],                  // packages from scan.json context.libs: the page lists every function calling them
+        "code": ["app/db.py::get_session", "app/db.py:12"], // symbol ids or path:line
+        "failure": "fails",                                 // fails | degrades | ignored: what a run does if this is down
+        "failure_detail": "Requests return 500; the reorder job retries 3 times then drops the task.",
+        "failure_at": ["app/main.py:40"],                   // where that behaviour is decided
+        "at": ["app/db.py:12"] }
+    ],
+    "trust": {
+      "mermaid": "@diagrams/trust.mmd",                     // trust zones as subgraphs, edges = what crosses
+      "notes": "The one line that matters most, in plain words.",
+      "crossings": [
+        { "from": "Browser", "to": "API", "data": "Form fields", "level": "untrusted",   // untrusted | secret | internal
+          "risk": "Only validated by Pydantic; no auth on /admin", "at": ["app/routers/admin.py:9"] }
+      ]
+    },
+    "config_notes": [
+      { "name": "DATABASE_URL", "controls": "Which database to use", "system": "db", "effect": "Optional: what changes when you set it" }
+    ],
+    "runtime": {                                           // only when the repo keeps run traces or logs
+      "source": "artifacts/llm_runs", "data": "@runtime.json",   // written by scripts/traces.py
+      "findings": ["A typical run makes **8 LLM calls** and takes ~2.5 min."],
+      "notes": "What the traces are and how they were counted."
+    }
+  },
+
+  "symbol_notes": [
+    // one line on the functions a newcomer will land on: the ones in your flows, hotspots, and "most called".
+    // ids come from scan.json symbols ("path::Class.method", "path::function", "path::<module>")
+    { "id": "app/services/stock.py::StockService.record_sale", "note": "Decrements stock and enqueues a reorder when below the threshold." }
   ],
 
   "glossary": [ { "term": "Shelf mark", "meaning": "Shop-internal location code, e.g. `F-03-B`", "at": "app/models.py:30" } ],
